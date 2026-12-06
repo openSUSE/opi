@@ -111,8 +111,12 @@ class SocialMediaScraper(BasePlugin):
             'with private Node22.23.5, converted to a locally built UNSIGNED RPM?', default_answer='n'
         ):
             return
-        rpm = _SocialMediaScraperRPM(PACKAGE, VERSION, cls.description, 'x86_64',
-                                    files=list(INSTALL_PATHS))
+        rpm = _SocialMediaScraperRPM(PACKAGE, VERSION, cls.description, 'x86_64', files=[
+            INSTALL_PATHS[0], INSTALL_PATHS[1], '%dir ' + INSTALL_PATHS[2],
+            '%doc ' + INSTALL_PATHS[2] + '/README.md',
+            '%license ' + INSTALL_PATHS[2] + '/Node-LICENSE',
+            '%license ' + INSTALL_PATHS[2] + '/copyright',
+        ])
         archive = Path(rpm.tmpdir.name) / 'source.deb'
         extracted = Path(rpm.tmpdir.name) / 'source'
         _download_verified(archive)
