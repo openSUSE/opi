@@ -30,11 +30,17 @@ def dedent(s):
 	return re.sub(r"^\s*", "", s, flags=re.M)
 
 class RPMBuild:
-	def __init__(self, name, version, description, buildarch="noarch",
+	def __init__(self, name, version, description, buildarch="noarch", release="0",
 	             requires=[], recommends=[], provides=[], suggests=[], conflicts=[], autoreq=True,
+	             requires_exclude=[], provides_exclude_from=[],
 		         files=[], dirs=[], config=[]):
+		"""
+			requires_exclude: regexes of automatically generated requires to drop (e.g. bundled libs)
+			provides_exclude_from: regexes of paths that must not generate automatic provides
+		"""
 		self.name = name
 		self.version = version
+		self.release = release
 		self.description = description
 		self.buildarch = buildarch
 		self.requires = requires
@@ -43,6 +49,8 @@ class RPMBuild:
 		self.suggests = suggests
 		self.conflicts = conflicts
 		self.autoreq = autoreq
+		self.requires_exclude = requires_exclude
+		self.provides_exclude_from = provides_exclude_from
 		self.files = files
 		self.dirs = dirs
 		self.config = config
@@ -62,10 +70,14 @@ class RPMBuild:
 
 	def mkspec(self):
 		nl = "\n"
+		requires_exclude = f"%global __requires_exclude ^({'|'.join(self.requires_exclude)})" if self.requires_exclude else ''
+		provides_exclude_from = f"%global __provides_exclude_from ^({'|'.join(self.provides_exclude_from)})" if self.provides_exclude_from else ''
 		spec = dedent(f"""
+			{requires_exclude}
+			{provides_exclude_from}
 			Name:      {self.name}
 			Version:   {self.version}
-			Release:   0
+			Release:   {self.release}
 			Summary:   {self.description}
 			License:   n/a
 			BuildArch: {self.buildarch}
