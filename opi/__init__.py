@@ -204,7 +204,7 @@ def install_packman_packages(packages, **kwargs):
 
 
 ################
-### ZYPP/DNF ###
+### ZYPP/RPM ###
 ################
 
 class Repository:
@@ -285,6 +285,13 @@ def search_local_repos(package):
 			continue
 		local_installables.append(LocalPackage(**installable))
 	return local_installables
+
+def get_installed_package(package):
+	try:
+		version, release, arch = subprocess.check_output(['rpm', '-q', '--qf', "%{VERSION}\n%{RELEASE}\n%{ARCH}", package], stderr=subprocess.DEVNULL).decode().strip().split("\n", 3)
+		return InstalledPackage(package, version, release, arch)
+	except Exception:
+		return None
 
 def url_normalize(url):
 	return expand_vars(re.sub(r'^https?', '', url).rstrip('/'))
@@ -426,7 +433,7 @@ class Installable:
 		self.arch = arch # e.g. x86_64, aarch64 or noarch
 
 	def install(self):
-		raise NotImplemented()
+		raise NotImplementedError()
 
 	def name_with_arch(self):
 		return f'{self.name}.{self.arch}'
@@ -536,6 +543,12 @@ class LocalPackage(Installable):
 
 	def install(self):
 		self._install_from_existing_repo(self.repository)
+
+class InstalledPackage(Installable):
+	""" Package found in local rpm database """
+	def install(self):
+		print(f"Called install() on {self!r} -> NOOP")
+		return
 
 def search_published_packages(obs_instance, query):
 	distribution = get_distribution(prefix=(obs_instance != 'openSUSE'))
