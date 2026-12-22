@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Tue Dec 22 13:01:45 UTC 2026 - Dominik Heidler <dheidler@suse.de>
+
+- Version 5.18.0
+  * Spotify: Detect dependencies automatically and verify the snap
+  * Add get_installed_package() to opi lib functions
+  * Cache repository variables and builtin defaults
+  * Expand custom repository variables from zypp configuration
+
+-------------------------------------------------------------------
 Wed Oct 21 09:19:56 UTC 2026 - Dominik Heidler <dheidler@suse.de>
 
 - Version 5.17.0
