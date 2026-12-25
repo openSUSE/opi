@@ -301,17 +301,19 @@ def get_repos():
 		if not repo_file.endswith('.repo'):
 			continue
 		try:
-			cp = configparser.ConfigParser()
+			# '%' has no special meaning in repo files (e.g. baseurl=https://example.com/my%20repo)
+			cp = configparser.ConfigParser(interpolation=None)
 			cp.read(os.path.join(REPO_DIR, repo_file))
 			for alias in cp.sections():
-				if not bool(int(cp.get(alias, 'enabled'))):
+				# Like libzypp, treat repos as enabled by default and accept 1/yes/true/on
+				if not cp.getboolean(alias, 'enabled', fallback=True):
 					continue
 				repo = {
 					'alias': alias,
 					'filename': re.sub(r'\.repo$', '', repo_file),
 					'name': cp[alias].get('name', alias),
 					'url': cp[alias].get('baseurl'),
-					'auto_refresh': bool(int(cp[alias].get('autorefresh', '0'))),
+					'auto_refresh': cp.getboolean(alias, 'autorefresh', fallback=False),
 				}
 				if cp.has_option(alias, 'gpgkey'):
 					repo['gpgkey'] = cp[alias].get('gpgkey')
