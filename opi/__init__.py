@@ -229,6 +229,7 @@ def search_local_repos(package):
 		Search local default repos
 	"""
 	search_results = defaultdict(list)
+	sr = ''
 	try:
 		zc = tempfile.NamedTemporaryFile('w')
 		zc.file.write(f'[main]\nshowAlias = true\n')
@@ -243,14 +244,6 @@ def search_local_repos(package):
 		except TypeError:
 			# no user arg on old python versions
 			sr = subprocess.check_output(cmd, env=env).decode()
-		for line in re.split(r'-\+-+\n', sr, re.MULTILINE)[1].strip().split('\n'):
-			version, arch, repo_alias = [s.strip() for s in line.split('|')[3:]]
-			version, release = version.split('-')
-			if arch not in (get_cpu_arch(), 'noarch'):
-				continue
-			if repo_alias == '(System Packages)':
-				continue
-			search_results[repo_alias].append({'version': version, 'release': release, 'arch': arch})
 	except subprocess.CalledProcessError as e:
 		if e.returncode == 104:
 			# 104 ZYPPER_EXIT_INF_CAP_NOT_FOUND is returned if there are no results
@@ -262,8 +255,21 @@ def search_local_repos(package):
 			# 106 - ZYPPER_EXIT_INF_REPOS_SKIPPED - some repos have no cache
 			cprint("Warning: The repos listed above have no local cache and will be ignored for this query.", 'yellow')
 			cprint("         Run 'zypper refresh' as root to fix this.", 'yellow')
+			# the output still contains the results from all other repos
+			sr = e.output.decode()
 		else:
 			raise # TODO: don't exit program, use exception that will be handled in repo_query except block
+
+	# there is no table if nothing was found
+	table = re.split(r'-\+-+\n', sr, maxsplit=1)[1:]
+	for line in table[0].strip().split('\n') if table else []:
+		version, arch, repo_alias = [s.strip() for s in line.split('|')[3:]]
+		version, release = version.split('-')
+		if arch not in (get_cpu_arch(), 'noarch'):
+			continue
+		if repo_alias == '(System Packages)':
+			continue
+		search_results[repo_alias].append({'version': version, 'release': release, 'arch': arch})
 
 	repos_by_alias = {repo.alias: repo for repo in get_repos()}
 	local_installables = []
