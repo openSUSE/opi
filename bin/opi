@@ -6,6 +6,7 @@ import re
 import argparse
 import textwrap
 import subprocess
+from multiprocessing.pool import ThreadPool
 from termcolor import colored, cprint
 
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__) + '/..'))
@@ -70,8 +71,11 @@ def repo_query(query):
 		print(f'Searching repos for: {(" ".join(query) if isinstance(query, list) else query)}')
 
 		packages = []
-		packages.extend(opi.search_published_packages('openSUSE', query))
-		packages.extend(opi.search_published_packages('Packman', query))
+		pool = ThreadPool()
+		obs_packages = pool.apply_async(opi.search_published_packages, ('openSUSE', query))
+		pmbs_packages = pool.apply_async(opi.search_published_packages, ('Packman', query))
+		packages.extend(obs_packages.get())
+		packages.extend(pmbs_packages.get())
 		packages = opi.sort_uniq_packages(packages)
 		if len(packages) == 0:
 			print('No package found.')
