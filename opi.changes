@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Mon Dec 28 00:15:04 UTC 2026 - Dominik Heidler <dheidler@suse.de>
+
+- Version 5.19.0
+  * Query OBS and PMBS simultanously
+
+-------------------------------------------------------------------
 Tue Dec 22 13:01:45 UTC 2026 - Dominik Heidler <dheidler@suse.de>
 
 - Version 5.18.0
